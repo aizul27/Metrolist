@@ -5,12 +5,14 @@ package com.metrolist.shared.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,7 +39,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,6 +61,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -115,6 +118,9 @@ import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.RivoHomeTheme
+import com.metrolist.shared.ui.theme.rivoAmbientBackground
+import com.metrolist.shared.ui.theme.rivoGlass
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -219,73 +225,75 @@ fun HomeContent(
     shelfCache: HomeShelfCache? = null,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
-    val activeSongId =
-        remember(currentSongId) {
-            derivedStateOf { currentSongId.value.takeUnless { Settings.shared.uiEnhancements } }
-        }
-    val localShelfCache = remember { HomeShelfCache() }
-    val paginationScrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
-    BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
-        val horizontalShelves = prefersHorizontalShelves(maxWidth, maxHeight)
-        val effectiveShelves =
-            shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
+    RivoHomeTheme {
+        val activeSongId =
+            remember(currentSongId) {
+                derivedStateOf { currentSongId.value.takeUnless { Settings.shared.uiEnhancements } }
+            }
+        val localShelfCache = remember { HomeShelfCache() }
+        val paginationScrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
+        BoxWithConstraints(modifier = modifier.fillMaxSize().rivoAmbientBackground(), contentAlignment = Alignment.TopCenter) {
+            val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+            val horizontalShelves = prefersHorizontalShelves(maxWidth, maxHeight)
+            val effectiveShelves =
+                shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
 
-        DragScrollableColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize().nestedScroll(paginationScrollConnection).desktopArrowScroll(listState),
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
-        ) {
-            header?.invoke(this, horizontalShelves)
+            DragScrollableColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().nestedScroll(paginationScrollConnection).desktopArrowScroll(listState),
+                contentPadding = contentPadding,
+                verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
+            ) {
+                header?.invoke(this, horizontalShelves)
 
-            renderHomeShelves(
-                shelves = effectiveShelves,
-                shuffleLabel = text.shuffle,
-                onItemClick = onItemClick,
-                onVideoItemClick = onVideoItemClick,
-                onSpeedDialItemClick = onSpeedDialItemClick,
-                onItemLongClick = onItemLongClick,
-                onShuffleSongs = onShuffleSongs,
-                onPlaySongs = onPlaySongs,
-                onLibraryClick = onLibraryClick,
-                onLocalShelfClick = onLocalShelfClick,
-                onSpeedDialItemLongClick = onSpeedDialItemLongClick,
-                onSpeedDialItemSecondaryClick = onSpeedDialItemSecondaryClick,
-                onArtistClick = onArtistClick,
-                onAlbumClick = onAlbumClick,
-                onPlayAlbum = onPlayAlbum,
-                currentSongId = activeSongId,
-                isPlaying = isPlaying,
-                isItemEnabled = isItemEnabled,
-                onShowSurpriseMenu = onShowSurpriseMenu,
-                onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
-                isLandscape = horizontalShelves,
-                speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
-                isWide = isWide,
+                renderHomeShelves(
+                    shelves = effectiveShelves,
+                    shuffleLabel = text.shuffle,
+                    onItemClick = onItemClick,
+                    onVideoItemClick = onVideoItemClick,
+                    onSpeedDialItemClick = onSpeedDialItemClick,
+                    onItemLongClick = onItemLongClick,
+                    onShuffleSongs = onShuffleSongs,
+                    onPlaySongs = onPlaySongs,
+                    onLibraryClick = onLibraryClick,
+                    onLocalShelfClick = onLocalShelfClick,
+                    onSpeedDialItemLongClick = onSpeedDialItemLongClick,
+                    onSpeedDialItemSecondaryClick = onSpeedDialItemSecondaryClick,
+                    onArtistClick = onArtistClick,
+                    onAlbumClick = onAlbumClick,
+                    onPlayAlbum = onPlayAlbum,
+                    currentSongId = activeSongId,
+                    isPlaying = isPlaying,
+                    isItemEnabled = isItemEnabled,
+                    onShowSurpriseMenu = onShowSurpriseMenu,
+                    onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
+                    isLandscape = horizontalShelves,
+                    speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
+                    isWide = isWide,
+                )
+
+                if (uiState.isContentLoading || uiState.isLoadingMore) {
+                    item(key = "home_content_loading") {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            ContainedLoadingIndicator(Modifier.semantics { contentDescription = text.loading })
+                        }
+                    }
+                }
+
+                if (!uiState.isLoading && uiState.error == null && uiState.loadMoreError && onLoadMore != null) {
+                    item(key = "home_load_more_retry") {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            TextButton(onClick = onLoadMore, shapes = ButtonDefaults.shapes()) { Text(text.tryAgain) }
+                        }
+                    }
+                }
+            }
+
+            HomeRevalidationIndicator(
+                visible = uiState.isRevalidating,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = contentPadding.calculateTopPadding()),
             )
-
-            if (uiState.isContentLoading || uiState.isLoadingMore) {
-                item(key = "home_content_loading") {
-                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        ContainedLoadingIndicator(Modifier.semantics { contentDescription = text.loading })
-                    }
-                }
-            }
-
-            if (!uiState.isLoading && uiState.error == null && uiState.loadMoreError && onLoadMore != null) {
-                item(key = "home_load_more_retry") {
-                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        TextButton(onClick = onLoadMore, shapes = ButtonDefaults.shapes()) { Text(text.tryAgain) }
-                    }
-                }
-            }
         }
-
-        HomeRevalidationIndicator(
-            visible = uiState.isRevalidating,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = contentPadding.calculateTopPadding()),
-        )
     }
 }
 
@@ -435,7 +443,16 @@ fun LazyListScope.renderHomeShelves(
                             .padding(horizontal = if (isWide) 24.dp else 16.dp)
                             .padding(top = 16.dp, bottom = 8.dp),
                     ) {
-                        HorizontalDivider()
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(Color.Transparent, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), Color.Transparent),
+                                    ),
+                                ),
+                        )
                         Spacer(Modifier.height(16.dp))
                         Text(
                             title,
@@ -1152,19 +1169,26 @@ private fun HomeListItem(
 ) {
     val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
     val enabled = !item.isUnavailable && isItemEnabled(item)
-    YTListItem(
-        item = item,
-        onClick = { onItemClick(item) },
-        onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
-        onShowMenu = onItemLongClick?.let { handler -> { handler(item) } },
-        onArtistClick = onArtistClick.takeIf { enabled },
-        onAlbumClick = onAlbumClick.takeIf { enabled },
-        onAlbumPlay = onPlayAlbum?.let { play -> { (item as? AlbumItem)?.let(play) } },
-        isCurrent = playback.isCurrent,
-        isPlaying = playback.isPlaying,
-        enabled = enabled,
-        clickableMetadata = isWide && !LocalIsTv.current,
+    val accent by animateColorAsState(
+        targetValue = if (playback.isCurrent) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "homeListAccent",
     )
+    Box(Modifier.fillMaxWidth().rivoGlass(RoundedCornerShape(20.dp), accent).padding(horizontal = 4.dp, vertical = 2.dp)) {
+        YTListItem(
+            item = item,
+            onClick = { onItemClick(item) },
+            onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
+            onShowMenu = onItemLongClick?.let { handler -> { handler(item) } },
+            onArtistClick = onArtistClick.takeIf { enabled },
+            onAlbumClick = onAlbumClick.takeIf { enabled },
+            onAlbumPlay = onPlayAlbum?.let { play -> { (item as? AlbumItem)?.let(play) } },
+            isCurrent = playback.isCurrent,
+            isPlaying = playback.isPlaying,
+            enabled = enabled,
+            clickableMetadata = isWide && !LocalIsTv.current,
+        )
+    }
 }
 
 internal fun homeCardSubtitle(item: YTItem): String? =
